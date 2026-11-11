@@ -1,18 +1,13 @@
 # Animation Assets
 
-Place your two pixel art PNG files here:
+Two frames per theme, all square PNGs with transparency:
 
-- `frame1.png` - First frame of your Iron Man anvil animation (e.g., hammer raised)
-- `frame2.png` - Second frame of your Iron Man anvil animation (e.g., hammer down)
+- `frame1.png` / `frame2.png`: for dark menu bars (hammer raised / hammer down)
+- `frame1-blackpng.png` / `frame2-black.png`: high-contrast black versions for light menu bars
 
-## Image Requirements:
-- Format: PNG with transparency support
-- **Optimal size: 22x22 pixels** (native macOS menu bar size - no resizing needed!)
-- Alternative sizes: 16x16 or 44x44 pixels (will be scaled to 22x22)
-- Keep the pixel art style for that retro look
-- Make sure both frames have the same dimensions for smooth animation
+## Image requirements
+- PNG with transparency, square, any size (the current ones are 3328×3328)
+- `rust/build.rs` scales them to 44×44 (22pt at retina) at compile time and embeds them in the binary
+- Keep both frames of a pair framed the same way so the animation doesn't jump
 
-## Tips:
-- The app will automatically cycle between these two frames
-- You can adjust animation speed through the context menu
-- If the images aren't found, the app will show colored squares as fallbacks for testing
+All four files must exist or the build fails. After changing a frame, rebuild (`cargo build --release` or `rust/package.sh --install`).

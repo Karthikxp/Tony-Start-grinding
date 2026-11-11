@@ -1,4 +1,4 @@
-//! Tony Stark's pixelated workshop in the menu bar: a Rust port of ../main.js.
+//! Tony Stark's pixelated workshop in the menu bar.
 //!
 //! A two-frame tray animation whose speed follows system CPU load
 //! (checked every 2 s), with theme-aware frames and the same tray menu.
@@ -30,7 +30,7 @@ static LIGHT_PNGS: [&[u8]; 2] = [frame!("frame1_light.png"), frame!("frame2_ligh
 ///
 /// `TrayIcon::set_icon` PNG-encodes the RGBA buffer, decodes it into a fresh
 /// NSImage and re-measures the status item on *every* call. Doing that per
-/// animation frame cost more CPU than the whole Electron app, so on macOS the
+/// animation frame roughly doubled the app's CPU use, so on macOS the
 /// NSImages are built once per theme load and swapped straight onto the
 /// status bar button (same size, so no relayout is needed).
 #[cfg(target_os = "macos")]
@@ -74,7 +74,7 @@ enum ThemeOverride {
     Dark,
 }
 
-/// Same thresholds as the Electron version.
+/// Busier system -> faster hammering.
 fn interval_for_load(load: f32) -> Duration {
     Duration::from_millis(match load {
         l if l > 60.0 => 100,
@@ -191,8 +191,8 @@ impl Animator {
             self.interval = interval;
             self.next_frame = Instant::now() + interval;
         }
-        // Electron reacted to nativeTheme 'updated'; polling on this tick is
-        // equivalent for a menu bar icon and costs one defaults lookup.
+        // Theme changes are polled on this tick rather than observed; for a
+        // menu bar icon a <=2 s delay is fine and it costs one defaults lookup.
         if self.theme == ThemeOverride::Auto && system_is_dark() != self.menubar_dark {
             println!("Theme change detected, reloading frames...");
             self.load_frames();
@@ -202,8 +202,7 @@ impl Animator {
     fn toggle(&mut self) {
         self.animating = !self.animating;
         if self.animating {
-            // The Electron version never actually resumed here (isAnimating
-            // stayed false); this resumes at the default speed.
+            // Resume at the default speed; the next CPU check adjusts it.
             let now = Instant::now();
             self.interval = DEFAULT_FRAME_INTERVAL;
             self.next_frame = now + self.interval;

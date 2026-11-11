@@ -18,7 +18,7 @@ APP="$DIST/$APP_NAME.app"
 rm -rf "$APP" && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "target/release/$EXE" "$APP/Contents/MacOS/$EXE"
 
-# App icon from the same logo.png the Electron build uses.
+# App icon from logo.png.
 ICONSET=$(mktemp -d)/icon.iconset; mkdir -p "$ICONSET"
 for s in 16 32 128 256 512; do
   sips -z $s $s ../logo.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
