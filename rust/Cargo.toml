@@ -1,0 +1,27 @@
+[package]
+name = "cool-shit"
+version = "1.0.0"
+edition = "2021"
+description = "Tony Stark's pixelated workshop in your system tray/menu bar"
+license = "MIT"
+authors = ["Karthik"]
+
+[dependencies]
+tao = "0.37"
+tray-icon = "0.26"
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSUserDefaults", "NSString", "NSData", "NSGeometry"] }
+objc2-app-kit = { version = "0.3", features = ["NSImage", "NSStatusItem", "NSStatusBarButton", "NSButton", "NSControl", "NSView", "NSResponder"] }
+
+[build-dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
